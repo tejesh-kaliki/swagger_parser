@@ -96,6 +96,8 @@ class OpenApiParser {
   static const _typeConst = 'type';
   static const _urlConst = 'url';
   static const _versionConst = 'version';
+  static const _xDartTypeConst = 'x-dart-type';
+  static const _xDartImportConst = 'x-dart-import';
   static const _xNullableConst = 'x-nullable';
 
   static const _requestBodyNamePostfix = 'RequestBody';
@@ -2064,6 +2066,8 @@ class OpenApiParser {
           },
           deprecated: deprecated,
           referencedNullable: referencedNullable,
+          dartType: map[_xDartTypeConst]?.toString(),
+          dartImport: map[_xDartImportConst]?.toString(),
         ),
         import: import,
       );

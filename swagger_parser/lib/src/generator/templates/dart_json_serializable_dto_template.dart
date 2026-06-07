@@ -52,7 +52,7 @@ String dartJsonSerializableDtoTemplate(
 
   return '''
 $asyncImport${ioImport(dataClass.parameters, useMultipartFile: useMultipartFile)}import 'package:json_annotation/json_annotation.dart';
-${dartImports(imports: _filterUnionImportsForNonUnion(dataClass))}${actualFieldParsers.isEmpty ? '' : '\n${actualFieldParsers.map((e) => "import '${e.parserAbsolutePath}';").toSet().join('\n')}'}
+${dartImports(imports: _filterUnionImportsForNonUnion(dataClass))}${actualFieldParsers.isEmpty ? '' : '\n${actualFieldParsers.map((e) => "import '${e.parserAbsolutePath}';").toSet().join('\n')}'}${_dartImportLines(dataClass.parameters)}
 part '$classNameSnake.g.dart';
 
 ${descriptionComment(dataClass.description)}@JsonSerializable()
@@ -584,6 +584,16 @@ String _applySealedNamingToImport(String import) {
     return '${import.substring(0, import.length - _snakeUnionSuffix.length)}_sealed';
   }
   return import;
+}
+
+/// Collects x-dart-import values from parameters and emits them as import lines.
+String _dartImportLines(Set<UniversalType> parameters) {
+  final imports = parameters
+      .map((p) => p.dartImport)
+      .whereType<String>()
+      .toSet();
+  if (imports.isEmpty) return '';
+  return '\n${imports.map((i) => "import '$i';").join('\n')}';
 }
 
 String _renameUnionTypes(String type) => type.replaceAllMapped(

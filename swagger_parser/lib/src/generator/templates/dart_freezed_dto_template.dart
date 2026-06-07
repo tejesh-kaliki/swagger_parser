@@ -26,7 +26,7 @@ String dartFreezedDtoTemplate(
 
   return '''
 $asyncImport${ioImport(dataClass.parameters, useMultipartFile: useMultipartFile)}import 'package:freezed_annotation/freezed_annotation.dart';
-${isUndiscriminatedUnion ? "import 'package:json_annotation/json_annotation.dart';\n" : ''}${dartImports(imports: _filterUnionImportsForFreezed(dataClass))}
+${isUndiscriminatedUnion ? "import 'package:json_annotation/json_annotation.dart';\n" : ''}${dartImports(imports: _filterUnionImportsForFreezed(dataClass))}${_dartImportLines(dataClass.parameters)}
 part '${dataClass.name.toSnake}.freezed.dart';
 part '${dataClass.name.toSnake}.g.dart';
 
@@ -391,6 +391,15 @@ FutureOr<List<Map<String, dynamic>>> serialize${className}List(List<$className>?
 }
 
 /// Filters out union imports for freezed classes to avoid circular dependencies
+String _dartImportLines(Set<UniversalType> parameters) {
+  final imports = parameters
+      .map((p) => p.dartImport)
+      .whereType<String>()
+      .toSet();
+  if (imports.isEmpty) return '';
+  return '\n${imports.map((i) => "import '$i';").join('\n')}';
+}
+
 Set<String> _filterUnionImportsForFreezed(UniversalComponentClass dataClass) {
   final filteredImports = <String>{};
 

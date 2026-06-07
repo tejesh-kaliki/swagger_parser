@@ -27,6 +27,8 @@ final class UniversalType {
     this.uniqueItems,
     this.deprecated = false,
     this.referencedNullable = false,
+    this.dartType,
+    this.dartImport,
   });
 
   /// Object type
@@ -80,6 +82,12 @@ final class UniversalType {
   /// Whether this property references a nullable schema
   final bool referencedNullable;
 
+  /// Custom Dart type override via x-dart-type extension
+  final String? dartType;
+
+  /// Custom import path for the dartType via x-dart-import extension
+  final String? dartImport;
+
   /// Copy of [UniversalType] with new values
   UniversalType copyWith({
     String? type,
@@ -102,6 +110,8 @@ final class UniversalType {
     bool? uniqueItems,
     bool? deprecated,
     bool? referencedNullable,
+    String? dartType,
+    String? dartImport,
   }) {
     return UniversalType(
       type: type ?? this.type,
@@ -124,6 +134,8 @@ final class UniversalType {
       uniqueItems: uniqueItems ?? this.uniqueItems,
       deprecated: deprecated ?? this.deprecated,
       referencedNullable: referencedNullable ?? this.referencedNullable,
+      dartType: dartType ?? this.dartType,
+      dartImport: dartImport ?? this.dartImport,
     );
   }
 
@@ -162,7 +174,9 @@ final class UniversalType {
       maxLength == other.maxLength &&
       pattern == other.pattern &&
       uniqueItems == other.uniqueItems &&
-      deprecated == other.deprecated;
+      deprecated == other.deprecated &&
+      dartType == other.dartType &&
+      dartImport == other.dartImport;
 
   @override
   int get hashCode =>
@@ -184,7 +198,9 @@ final class UniversalType {
       maxLength.hashCode ^
       pattern.hashCode ^
       uniqueItems.hashCode ^
-      deprecated.hashCode;
+      deprecated.hashCode ^
+      dartType.hashCode ^
+      dartImport.hashCode;
 
   @override
   String toString() => 'UniversalType(type: $type, '
@@ -204,5 +220,7 @@ final class UniversalType {
       'maxLength: $maxLength, '
       'pattern: $pattern, '
       'uniqueItems: $uniqueItems, '
-      'deprecated: $deprecated)';
+      'deprecated: $deprecated, '
+      'dartType: $dartType, '
+      'dartImport: $dartImport)';
 }

@@ -14,6 +14,11 @@ extension UniversalTypeX on UniversalType {
     ProgrammingLanguage lang, {
     required bool useMultipartFile,
   }) {
+    if (lang == ProgrammingLanguage.dart && dartType != null) {
+      final suffix = (nullable || referencedNullable) ? '?' : '';
+      return '$dartType$suffix';
+    }
+
     final sb = StringBuffer();
 
     // Append all collection prefixes, e.g., "List<"

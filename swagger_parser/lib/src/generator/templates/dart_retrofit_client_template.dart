@@ -50,10 +50,18 @@ String dartRetrofitClientTemplate({
       ? restClient.imports.map(_applySealedNamingToImport).toSet()
       : restClient.imports;
 
+  final customImports = restClient.requests
+      .expand((r) => r.parameters.map((p) => p.type.dartImport))
+      .whereType<String>()
+      .toSet();
+  final customImportLines = customImports.isEmpty
+      ? ''
+      : '${customImports.map((i) => "import '$i';").join('\n')}\n';
+
   final sb = StringBuffer('''
 ${_convertImport(restClient)}${ioImport(parameterTypes, useMultipartFile: useMultipartFile)}${_typedDataImport(restClient)}import 'package:dio/dio.dart'${_hideHeaders(restClient, defaultContentType)};
 ${flutterComputeImport}import 'package:retrofit/retrofit.dart';
-${dartImports(imports: imports, pathPrefix: '../models/')}
+${dartImports(imports: imports, pathPrefix: '../models/')}$customImportLines
 part '${fileName ?? name.toSnake}.g.dart';
 
 $restApiAnnotation

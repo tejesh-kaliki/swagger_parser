@@ -67,7 +67,7 @@ String dartDartMappableDtoTemplate(
 
   return '''
 $asyncImport${dartImportDtoTemplate(JsonSerializer.dartMappable)}
-${dartImports(imports: _getAllImports(dataClass, isUnion: isUnion))}
+${dartImports(imports: _getAllImports(dataClass, isUnion: isUnion))}${_dartImportLines(dataClass.parameters)}
 part '$classNameSnake.mapper.dart';
 
 ${descriptionComment(dataClass.description)}@MappableClass(${_getMappableClassAnnotation(dataClass, className, effectiveFallbackUnion)})
@@ -493,6 +493,15 @@ String _applySealedNaming(String name) {
     return '${name.substring(0, name.length - _unionSuffix.length)}Sealed';
   }
   return name;
+}
+
+String _dartImportLines(Set<UniversalType> parameters) {
+  final imports = parameters
+      .map((p) => p.dartImport)
+      .whereType<String>()
+      .toSet();
+  if (imports.isEmpty) return '';
+  return '\n${imports.map((i) => "import '$i';").join('\n')}';
 }
 
 String? _applySealedNamingToParent(String? parent) =>
